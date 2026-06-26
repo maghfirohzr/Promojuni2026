@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HNI.ID — Analisis Promo Juni 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface-alt: #f0efe9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text-primary: #111110;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --blue: #2a78d6;
+    --blue-light: #e6f1fb;
+    --green: #1baf7a;
+    --green-light: #eaf3de;
+    --amber: #c98500;
+    --amber-light: #faeeda;
+    --red: #e34948;
+    --red-light: #fcebeb;
+    --purple: #4a3aa7;
+    --purple-light: #eeedfe;
+    --gray: #888780;
+    --gray-light: #f0efea;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --surface: #1c1c1a;
+      --surface-alt: #242422;
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.14);
+      --text-primary: #f4f3ef;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --blue-light: #042c53;
+      --green-light: #04342c;
+      --amber-light: #412402;
+      --red-light: #501313;
+      --purple-light: #26215c;
+      --gray-light: #2c2c2a;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: var(--blue);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff; letter-spacing: -0.5px;
+  }
+  .header-title { font-weight: 600; font-size: 15px; }
+  .header-sub { font-size: 12px; color: var(--text-muted); }
+  .header-badge {
+    background: var(--amber-light);
+    color: var(--amber);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 100px;
+  }
+
+  /* Layout */
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Section */
+  .section-label {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 2.5rem 0 1rem;
+  }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .kpi-value { font-size: 26px; font-weight: 600; color: var(--text-primary); line-height: 1; }
+  .kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 5px; }
+  .pos { color: #0ca30c; }
+  .neg { color: var(--red); }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 1rem; }
+
+  /* Two col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Chart wrapper */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; font-size: 12px; color: var(--text-secondary); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Tier bars */
+  .tier-table { width: 100%; border-collapse: collapse; }
+  .tier-table td { padding: 5px 0; vertical-align: middle; }
+  .tier-label-cell { font-size: 13px; color: var(--text-secondary); width: 160px; white-space: nowrap; }
+  .tier-bar-cell { padding: 0 12px; }
+  .tier-bar-bg { background: var(--surface-alt); border-radius: 4px; height: 18px; overflow: hidden; width: 100%; }
+  .tier-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .tier-stat-cell { font-size: 12px; color: var(--text-muted); text-align: right; white-space: nowrap; width: 110px; }
+  .tier-trx-cell { font-size: 12px; font-weight: 600; text-align: right; width: 70px; }
+
+  /* Affiliator rows */
+  .aff-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .aff-row:last-child { border-bottom: none; }
+  .aff-rank { font-size: 11px; color: var(--text-muted); width: 20px; flex-shrink: 0; }
+  .aff-name { font-size: 13px; font-weight: 500; flex: 1; padding: 0 10px; }
+  .aff-trx { font-size: 12px; color: var(--text-secondary); width: 50px; text-align: right; }
+  .aff-omset { font-size: 13px; font-weight: 600; width: 80px; text-align: right; color: var(--blue); }
+
+  /* Recommendation cards */
+  .rec-card {
+    border-left: 3px solid;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--surface);
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+  }
+  .rec-num { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .rec-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .rec-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+
+  /* Historical table */
+  .hist-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .hist-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 8px 10px; border-bottom: 1px solid var(--border); }
+  .hist-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+  .hist-table tr:last-child td { border-bottom: none; font-weight: 600; color: var(--text-primary); }
+  .hist-table td:first-child { color: var(--text-primary); }
+  .hist-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .trend-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 100px;
+  }
+
+  /* Broadcast */
+  .bc-stat { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .bc-item { flex: 1; min-width: 120px; }
+  .bc-num { font-size: 28px; font-weight: 600; color: var(--text-primary); line-height: 1; }
+  .bc-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* Footer */
+  .footer { text-align: center; font-size: 12px; color: var(--text-muted); padding: 2rem 0 1rem; border-top: 1px solid var(--border); margin-top: 3rem; }
+
+  @media (max-width: 640px) {
+    .header { padding: 1rem; }
+    .container { padding: 1.25rem 1rem 3rem; }
+    .two-col { grid-template-columns: 1fr; }
+    .kpi-value { font-size: 22px; }
+    .tier-label-cell { width: 110px; font-size: 12px; }
+    .tier-stat-cell { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">HNI</div>
+    <div>
+      <div class="header-title">HNI.ID — Analisis Promo</div>
+      <div class="header-sub">Juni 2026 · data s.d. 25 Juni</div>
+    </div>
+  </div>
+  <span class="header-badge">Goal Rp 1 M</span>
+</header>
+
+<div class="container">
+
+  <!-- KPI Overview -->
+  <div class="section-label">Ringkasan kinerja Juni 2026</div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total omset</div>
+      <div class="kpi-value">Rp 737 Jt</div>
+      <div class="kpi-sub">73,7% dari goal <span class="neg">▼ 26%</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total transaksi</div>
+      <div class="kpi-value">2.602</div>
+      <div class="kpi-sub">rata-rata 104 trx/hari</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">AOV</div>
+      <div class="kpi-value">Rp 283 K</div>
+      <div class="kpi-sub">per transaksi</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Subsidi ongkir</div>
+      <div class="kpi-value">Rp 30,9 Jt</div>
+      <div class="kpi-sub">cost/omset <b>4,19%</b> <span class="pos">↓ terendah 2026</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Kontribusi affiliator</div>
+      <div class="kpi-value">33%</div>
+      <div class="kpi-sub">857 trx · 445 affiliator aktif</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Broadcast return</div>
+      <div class="kpi-value">15,3%</div>
+      <div class="kpi-sub">260 dari 1.696 customer April</div>
+    </div>
+  </div>
+
+  <!-- Trend Bulanan -->
+  <div class="section-label">Tren omset & subsidi bulanan 2026</div>
+  <div class="card">
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot" style="background:#2a78d6"></span>Omset (Jt Rp)</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#eda100"></span>Subsidi ongkir (Jt Rp)</div>
+    </div>
+    <div class="chart-wrap" style="height:240px">
+      <canvas id="trendChart" role="img" aria-label="Tren omset bulanan HNI.ID dari Januari hingga Juni 2026. Jan 725Jt, Feb 671Jt, Mar 672Jt, Apr 764Jt, Mei 715Jt, Jun 737Jt.">
+        Omset: Jan 725Jt, Feb 671Jt, Mar 672Jt, Apr 764Jt, Mei 715Jt, Jun 737Jt.
+      </canvas>
+    </div>
+  </div>
+
+  <!-- Serapan Promo Tier -->
+  <div class="section-label">Serapan promo per tier — Juni 2026</div>
+  <div class="card">
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:1.25rem">Total 2.602 transaksi · Subsidi total Rp 30,86 Jt · Cost/omset 4,19%</div>
+
+    <table class="tier-table">
+      <tr>
+        <td class="tier-label-cell">Tanpa promo</td>
+        <td class="tier-bar-cell">
+          <div class="tier-bar-bg"><div class="tier-bar-fill" style="width:21.8%; background:var(--gray)"></div></div>
+        </td>
+        <td class="tier-stat-cell">omset Rp 82 Jt</td>
+        <td class="tier-trx-cell" style="color:var(--gray)">568 trx</td>
+      </tr>
+      <tr>
+        <td class="tier-label-cell">Tier 1 · 10K (≥120K)</td>
+        <td class="tier-bar-cell">
+          <div class="tier-bar-bg"><div class="tier-bar-fill" style="width:38%; background:var(--blue)"></div></div>
+        </td>
+        <td class="tier-stat-cell">omset Rp 168 Jt</td>
+        <td class="tier-trx-cell" style="color:var(--blue)">990 trx ★</td>
+      </tr>
+      <tr>
+        <td class="tier-label-cell">Tier 2 · 20K (≥240K)</td>
+        <td class="tier-bar-cell">
+          <div class="tier-bar-bg"><div class="tier-bar-fill" style="width:25.1%; background:var(--green)"></div></div>
+        </td>
+        <td class="tier-stat-cell">omset Rp 208 Jt</td>
+        <td class="tier-trx-cell" style="color:var(--green)">654 trx</td>
+      </tr>
+      <tr>
+        <td class="tier-label-cell">Tier 3 · 50K (≥450K)</td>
+        <td class="tier-bar-cell">
+          <div class="tier-bar-bg"><div class="tier-bar-fill" style="width:15%; background:var(--amber)"></div></div>
+        </td>
+        <td class="tier-stat-cell">omset Rp 279 Jt</td>
+        <td class="tier-trx-cell" style="color:var(--amber)">390 trx</td>
+      </tr>
+    </table>
+
+    <div style="margin-top:1.5rem">
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#2a78d6"></span>Omset per tier (Jt Rp)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#eda100"></span>Subsidi ongkir (Jt Rp)</div>
+      </div>
+      <div class="chart-wrap" style="height:200px">
+        <canvas id="tierChart" role="img" aria-label="Perbandingan omset dan subsidi per tier promo. No Promo: 82Jt. Tier 1: 168Jt. Tier 2: 208Jt. Tier 3: 279Jt.">
+          No Promo: 82Jt. Tier 1: 168Jt. Tier 2: 208Jt. Tier 3: 279Jt.
+        </canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Tier Stats Table -->
+  <div class="card" style="overflow-x:auto">
+    <div class="card-title">Detail per tier promo</div>
+    <table class="hist-table">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th style="text-align:right">Trx</th>
+          <th style="text-align:right">% Trx</th>
+          <th style="text-align:right">Omset (Rp)</th>
+          <th style="text-align:right">AOV (Rp)</th>
+          <th style="text-align:right">Subsidi (Rp)</th>
+          <th style="text-align:right">Cost%</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Tanpa promo</td>
+          <td class="num">568</td>
+          <td class="num">21,8%</td>
+          <td class="num">82.137.000</td>
+          <td class="num">144.607</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+        </tr>
+        <tr>
+          <td>Tier 1 · disc 10K (min 120K)</td>
+          <td class="num">990</td>
+          <td class="num">38,0%</td>
+          <td class="num">168.101.000</td>
+          <td class="num">169.799</td>
+          <td class="num">9.179.000</td>
+          <td class="num">5,46%</td>
+        </tr>
+        <tr>
+          <td>Tier 2 · disc 20K (min 240K)</td>
+          <td class="num">654</td>
+          <td class="num">25,1%</td>
+          <td class="num">208.034.000</td>
+          <td class="num">318.095</td>
+          <td class="num">9.902.300</td>
+          <td class="num">4,76%</td>
+        </tr>
+        <tr>
+          <td>Tier 3 · disc 50K (min 450K)</td>
+          <td class="num">390</td>
+          <td class="num">15,0%</td>
+          <td class="num">278.945.000</td>
+          <td class="num">715.244</td>
+          <td class="num">11.779.650</td>
+          <td class="num">4,22%</td>
+        </tr>
+        <tr>
+          <td><b>Total</b></td>
+          <td class="num"><b>2.602</b></td>
+          <td class="num"><b>100%</b></td>
+          <td class="num"><b>737.217.000</b></td>
+          <td class="num"><b>283.327</b></td>
+          <td class="num"><b>30.860.950</b></td>
+          <td class="num"><b>4,19%</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Hari Rabu & Tanggal Khusus -->
+  <div class="section-label">Performance hari rabu & tanggal promo spesial</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Rabu subsidi ongkir (semua ekspedisi, 09–13)</div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="rabuChart" role="img" aria-label="Transaksi per hari Rabu Juni 2026">Rabu 3/6: 137 trx, Rabu 10/6: 110, Rabu 17/6: 110, Rabu 24/6: 46</canvas>
+      </div>
+      <div style="margin-top:12px; font-size:12px; color:var(--text-muted)">
+        Rabu 24/6 drop karena akhir bulan. Window 09–13 hanya mencakup ~30% transaksi hari itu.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tanggal promo spesial (semua ekspedisi)</div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="specialChart" role="img" aria-label="Tanggal promo spesial Juni 2026">6/6: 115 trx Rp 34Jt. 18/6: 92 trx Rp 27Jt. 25/6: 16 trx Rp 4,3Jt (data belum penuh)</canvas>
+      </div>
+      <div style="margin-top:12px; font-size:12px; color:var(--text-muted)">
+        Tanggal 25/6 sangat rendah — kemungkinan data transaksi belum sepenuhnya masuk.
+      </div>
+    </div>
+  </div>
+
+  <!-- Affiliator -->
+  <div class="section-label">Performa affiliator — Juni 2026</div>
+  <div class="kpi-grid" style="margin-bottom:12px">
+    <div class="kpi">
+      <div class="kpi-label">Affiliator aktif</div>
+      <div class="kpi-value">445</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Omset dari affiliator</div>
+      <div class="kpi-value">Rp 235 Jt</div>
+      <div class="kpi-sub">31,9% dari total omset</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total fee</div>
+      <div class="kpi-value">Rp 8,02 Jt</div>
+      <div class="kpi-sub">3,41% dari omset affiliator</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Aff. gunakan promo</div>
+      <div class="kpi-value">79,8%</div>
+      <div class="kpi-sub">dari 857 transaksi</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Top 10 affiliator by omset</div>
+      <div id="affList">
+        <!-- JS rendered -->
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Distribusi omset affiliator vs non-affiliator</div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="affDonut" role="img" aria-label="Affiliator: Rp 235Jt (31,9%), Non-affiliator: Rp 501Jt (68,1%)">Affiliator Rp 235Jt (31,9%), Non-affiliator Rp 501Jt (68,1%)</canvas>
+      </div>
+      <div style="margin-top:1rem">
+        <div class="chart-wrap" style="height:150px">
+          <canvas id="affBar" role="img" aria-label="AOV affiliator vs non-affiliator. Affiliator: 274K, Non-affiliator: 288K, Overall: 283K">AOV Affiliator 274K, Non-affiliator 288K</canvas>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:8px; text-align:center">AOV perbandingan (Rp ribu)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Broadcast -->
+  <div class="section-label">Efektivitas broadcast — customer last order April 2026</div>
+  <div class="card">
+    <div class="bc-stat" style="margin-bottom:1.5rem">
+      <div class="bc-item">
+        <div class="bc-num">1.696</div>
+        <div class="bc-label">target broadcast (customer April)</div>
+      </div>
+      <div class="bc-item">
+        <div class="bc-num" style="color:var(--blue)">260</div>
+        <div class="bc-label">customer kembali bertransaksi</div>
+      </div>
+      <div class="bc-item">
+        <div class="bc-num" style="color:var(--green)">15,3%</div>
+        <div class="bc-label">conversion rate broadcast</div>
+      </div>
+      <div class="bc-item">
+        <div class="bc-num">Rp 86,9 Jt</div>
+        <div class="bc-label">omset dari BC customer</div>
+      </div>
+      <div class="bc-item">
+        <div class="bc-num">Rp 286 K</div>
+        <div class="bc-label">AOV BC customer</div>
+      </div>
+    </div>
+    <div style="font-size:13px; color:var(--text-secondary); background:var(--surface-alt); border-radius:var(--radius); padding:0.85rem 1rem; border-left:3px solid var(--green)">
+      AOV customer broadcast (Rp 286K) sedikit di atas rata-rata keseluruhan (Rp 283K), menandakan segment ini berkualitas dan layak diprioritaskan dengan broadcast yang lebih tersegmentasi.
+    </div>
+  </div>
+
+  <!-- Historical Cost -->
+  <div class="section-label">Efisiensi cost promo — tren historis 2026</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Cost subsidi ongkir sebagai % omset</div>
+      <div class="chart-wrap" style="height:200px">
+        <canvas id="costChart" role="img" aria-label="Tren cost promo persen omset 2026. Jan 5.05%, Feb 4.9%, Mar 4.98%, Apr 4.53%, Mei 4.43%, Jun 4.19%">Jan 5.05%, Feb 4.9%, Mar 4.98%, Apr 4.53%, Mei 4.43%, Jun 4.19%</canvas>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <div class="card-title">Rekap historis bulanan</div>
+      <table class="hist-table">
+        <thead>
+          <tr>
+            <th>Bulan</th>
+            <th style="text-align:right">Omset (Jt)</th>
+            <th style="text-align:right">Subsidi (Jt)</th>
+            <th style="text-align:right">Cost%</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Januari 2026</td><td class="num">725,3</td><td class="num">36,6</td><td class="num">5,05%</td></tr>
+          <tr><td>Februari 2026</td><td class="num">671,5</td><td class="num">32,9</td><td class="num">4,90%</td></tr>
+          <tr><td>Maret 2026</td><td class="num">672,2</td><td class="num">33,5</td><td class="num">4,98%</td></tr>
+          <tr><td>April 2026</td><td class="num">764,2</td><td class="num">34,6</td><td class="num">4,53%</td></tr>
+          <tr><td>Mei 2026</td><td class="num">715,2</td><td class="num">31,7</td><td class="num">4,43%</td></tr>
+          <tr><td>Juni 2026 *</td><td class="num">737,2</td><td class="num">30,9</td><td class="num"><span class="pos">4,19% ↓</span></td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:10px">* data s.d. 25 Juni 2026</div>
+    </div>
+  </div>
+
+  <!-- Metode Pembayaran -->
+  <div class="section-label">Distribusi pembayaran & ekspedisi</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Metode pembayaran</div>
+      <div class="chart-wrap" style="height:210px">
+        <canvas id="payChart" role="img" aria-label="QRIS 41%, VA 29%, HNICASH 17%, COD 13%">QRIS 1.069, VA 753, HNICASH 442, COD 332</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ekspedisi</div>
+      <div class="chart-wrap" style="height:210px">
+        <canvas id="expChart" role="img" aria-label="JNE 47%, J&T 41%, SiCepat 7%, GOSEND 3%, GRAB 1.5%">JNE 1229, J&T Express 1075, SiCepat 180, GOSEND 73, GRAB 39</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rekomendasi -->
+  <div class="section-label">Rekomendasi promo Juli 2026</div>
+
+  <div class="rec-card" style="border-color:var(--blue)">
+    <div class="rec-num">01 · Tier ongkir</div>
+    <div class="rec-title">Naikkan threshold Tier 1 dari 120K ke 150K</div>
+    <div class="rec-desc">Tier 1 mendominasi serapan (38%, 990 trx) dengan AOV Rp 169K — masih sangat dekat batas minimum 120K. Naikkan ke 150K untuk mendorong basket size naik tanpa menambah cost, sementara Tier 2 (20K) dan Tier 3 (50K) pertahankan karena cost efficiency sudah optimal.</div>
+  </div>
+
+  <div class="rec-card" style="border-color:var(--green)">
+    <div class="rec-num">02 · Hari subsidi</div>
+    <div class="rec-title">Pindahkan window subsidi ke Senin atau Jumat</div>
+    <div class="rec-desc">Rabu 09–13 hanya menarik ~30% transaksi hari itu. Senin (107–137 trx) dan Jumat (156 trx) secara konsisten lebih tinggi volume-nya. Coba subsidi ongkir semua ekspedisi pada window 09–13 di hari Senin untuk memaksimalkan dampak, atau evaluasi apakah Rabu perlu diperpanjang jadi 09–17.</div>
+  </div>
+
+  <div class="rec-card" style="border-color:var(--amber)">
+    <div class="rec-num">03 · Tanggal spesial</div>
+    <div class="rec-title">Tetapkan tanggal promo di awal dan pertengahan bulan</div>
+    <div class="rec-desc">Tanggal 6/6 (115 trx) jauh lebih tinggi dari 25/6 (16 trx — data belum penuh). Untuk Juli, rekomendasikan tanggal promo di 7/7 (Selasa), 14/7 (Selasa), dan 21/7 (Selasa) untuk ritme mingguan yang lebih dapat diprediksi. Hindari tanggal 26–31 karena historis lebih sepi.</div>
+  </div>
+
+  <div class="rec-card" style="border-color:var(--purple)">
+    <div class="rec-num">04 · Affiliator</div>
+    <div class="rec-title">Aktifkan 100 affiliator top dengan program tier insentif</div>
+    <div class="rec-desc">445 affiliator menghasilkan 33% omset dengan biaya hanya 3,41% dari omset mereka — ROI jauh lebih baik dari subsidi ongkir (4,19%). Buat program: affiliator dengan omset ≥5 Jt/bulan dapat bonus tambahan 0,5%. Sediakan template konten siap pakai dan target personal untuk mendorong aktivasi lebih luas.</div>
+  </div>
+
+  <div class="rec-card" style="border-color:var(--red)">
+    <div class="rec-num">05 · Broadcast</div>
+    <div class="rec-title">Segmentasi broadcast berdasarkan riwayat tier belanja</div>
+    <div class="rec-desc">Konversi broadcast 15,3% dengan Rp 86,9 Jt omset sudah solid. Untuk Juli, pisahkan pesan: customer Tier 2+ (min belanja ≥240K) tawarkan upgrade ke Tier 3 dengan benefit eksklusif; customer tanpa promo tawarkan Tier 1 sebagai entry point. Tambahkan urgency dengan batas waktu 48 jam.</div>
+  </div>
+
+  <div class="footer">
+    Data: HNI.ID Metabase · Transaksi s.d. 25 Juni 2026 · Dianalisis Juni 2026
+  </div>
+
+</div>
+
+<script>
+const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+const tick = isDark ? '#898781' : '#898781';
+const txt = isDark ? '#c3c2b7' : '#52514e';
+
+const base = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false }, ticks: { color: tick, font: { size: 11 }, autoSkip: false, maxRotation: 0 } },
+    y: { grid: { color: grid }, ticks: { color: tick, font: { size: 11 } } }
+  }
+};
+
+// Trend
+new Chart(document.getElementById('trendChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+    datasets: [
+      { label: 'Omset (Jt)', data: [725, 672, 672, 764, 715, 737], backgroundColor: ['#2a78d6','#2a78d6','#2a78d6','#2a78d6','#2a78d6','#1baf7a'], borderRadius: 4 },
+      { label: 'Subsidi (Jt)', data: [36.6, 32.9, 33.5, 34.6, 31.7, 30.9], backgroundColor: ['#eda100','#eda100','#eda100','#eda100','#eda100','#c98500'], borderRadius: 4 }
+    ]
+  },
+  options: { ...base, scales: { ...base.scales, y: { ...base.scales.y, ticks: { ...base.scales.y.ticks, callback: v => 'Rp ' + v + ' Jt' } } } }
+});
+
+// Tier Chart
+new Chart(document.getElementById('tierChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Tanpa Promo', 'Tier 1 (10K)', 'Tier 2 (20K)', 'Tier 3 (50K)'],
+    datasets: [
+      { label: 'Omset', data: [82, 168, 208, 279], backgroundColor: ['#888780','#2a78d6','#1baf7a','#c98500'], borderRadius: 4 },
+      { label: 'Subsidi', data: [0, 9.2, 9.9, 11.8], backgroundColor: ['rgba(136,135,128,0.3)','rgba(42,120,214,0.3)','rgba(27,175,122,0.3)','rgba(201,133,0,0.3)'], borderRadius: 4 }
+    ]
+  },
+  options: { ...base, scales: { ...base.scales, y: { ...base.scales.y, ticks: { ...base.scales.y.ticks, callback: v => v + ' Jt' } } } }
+});
+
+// Rabu chart
+new Chart(document.getElementById('rabuChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Rabu 3/6','Rabu 10/6','Rabu 17/6','Rabu 24/6'],
+    datasets: [{ label: 'Transaksi', data: [137, 110, 110, 46], backgroundColor: ['#2a78d6','#2a78d6','#2a78d6','#e34948'], borderRadius: 4 }]
+  },
+  options: { ...base }
+});
+
+// Special dates
+new Chart(document.getElementById('specialChart'), {
+  type: 'bar',
+  data: {
+    labels: ['6 Juni','18 Juni','25 Juni*'],
+    datasets: [
+      { label: 'Transaksi', data: [115, 92, 16], backgroundColor: ['#1baf7a','#1baf7a','#888780'], borderRadius: 4, yAxisID: 'y' },
+      { label: 'Omset (Jt)', data: [34.1, 26.5, 4.3], borderColor: '#c98500', backgroundColor: 'rgba(201,133,0,0.1)', type: 'line', borderWidth: 2, pointRadius: 5, pointBackgroundColor: '#c98500', fill: false, yAxisID: 'y1' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tick, font: { size: 11 } } },
+      y: { grid: { color: grid }, ticks: { color: tick, font: { size: 11 } }, title: { display: true, text: 'Trx', color: tick, font: { size: 10 } } },
+      y1: { position: 'right', grid: { display: false }, ticks: { color: '#c98500', font: { size: 11 }, callback: v => v + ' Jt' }, title: { display: true, text: 'Omset', color: '#c98500', font: { size: 10 } } }
+    }
+  }
+});
+
+// Affiliator donut
+new Chart(document.getElementById('affDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Affiliator (31,9%)', 'Non-affiliator (68,1%)'],
+    datasets: [{ data: [235, 502], backgroundColor: ['#2a78d6', isDark ? '#2c2c2a' : '#e8e7e1'], borderWidth: 3, borderColor: isDark ? '#1c1c1a' : '#fff' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '65%',
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { color: txt, font: { size: 11 }, boxWidth: 10, padding: 10 } }
+    }
+  }
+});
+
+// AOV bar
+new Chart(document.getElementById('affBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Affiliator', 'Non-Affiliator', 'Overall'],
+    datasets: [{ label: 'AOV (Rp)', data: [274, 288, 283], backgroundColor: ['#2a78d6','#888780','#1baf7a'], borderRadius: 4 }]
+  },
+  options: { ...base, scales: { ...base.scales, y: { ...base.scales.y, ticks: { ...base.scales.y.ticks, callback: v => 'Rp ' + v + 'K' }, min: 260, max: 300 } } }
+});
+
+// Payment donut
+new Chart(document.getElementById('payChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['QRIS (41,1%)', 'VA (28,9%)', 'HNICASH (17,0%)', 'COD (12,8%)'],
+    datasets: [{ data: [1069, 753, 442, 332], backgroundColor: ['#2a78d6','#1baf7a','#c98500','#888780'], borderWidth: 3, borderColor: isDark ? '#1c1c1a' : '#fff' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '55%',
+    plugins: { legend: { display: true, position: 'bottom', labels: { color: txt, font: { size: 11 }, boxWidth: 10, padding: 8 } } }
+  }
+});
+
+// Ekspedisi donut
+new Chart(document.getElementById('expChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['JNE (47,2%)', 'J&T Express (41,3%)', 'SiCepat (6,9%)', 'GOSEND (2,8%)', 'GRAB (1,5%)'],
+    datasets: [{ data: [1229, 1075, 180, 73, 39], backgroundColor: ['#2a78d6','#1baf7a','#c98500','#e34948','#888780'], borderWidth: 3, borderColor: isDark ? '#1c1c1a' : '#fff' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '55%',
+    plugins: { legend: { display: true, position: 'bottom', labels: { color: txt, font: { size: 11 }, boxWidth: 10, padding: 8 } } }
+  }
+});
+
+// Cost trend
+new Chart(document.getElementById('costChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+    datasets: [{
+      label: 'Cost/Omset',
+      data: [5.05, 4.90, 4.98, 4.53, 4.43, 4.19],
+      borderColor: '#e34948',
+      backgroundColor: isDark ? 'rgba(227,73,72,0.12)' : 'rgba(227,73,72,0.08)',
+      borderWidth: 2, fill: true, tension: 0.35,
+      pointRadius: 5, pointBackgroundColor: '#e34948', pointBorderColor: isDark ? '#1c1c1a' : '#fff', pointBorderWidth: 2
+    }]
+  },
+  options: {
+    ...base,
+    scales: {
+      ...base.scales,
+      y: { ...base.scales.y, min: 3.8, max: 5.4, ticks: { ...base.scales.y.ticks, callback: v => v.toFixed(2) + '%' } }
+    }
+  }
+});
+
+// Affiliator top list
+const affData = [
+  { name: 'Rabiatul Hadawiyah', trx: 20, omset: 'Rp 8,19 Jt' },
+  { name: 'DR. Fajria Yudianti', trx: 8, omset: 'Rp 4,22 Jt' },
+  { name: 'Imarotul Mujahidah S.', trx: 12, omset: 'Rp 4,03 Jt' },
+  { name: 'Firmansah', trx: 16, omset: 'Rp 3,82 Jt' },
+  { name: 'Indriana RH', trx: 6, omset: 'Rp 3,48 Jt' },
+  { name: 'Novi Puspitasari P.', trx: 9, omset: 'Rp 3,46 Jt' },
+  { name: 'Eryanto', trx: 5, omset: 'Rp 3,44 Jt' },
+  { name: 'Yayat Suhayati', trx: 10, omset: 'Rp 3,24 Jt' },
+  { name: 'Ani Anggraeni', trx: 10, omset: 'Rp 2,66 Jt' },
+  { name: 'Abu Hamid', trx: 13, omset: 'Rp 2,57 Jt' },
+];
+const container = document.getElementById('affList');
+affData.forEach((a, i) => {
+  const row = document.createElement('div');
+  row.className = 'aff-row';
+  row.innerHTML = `<span class="aff-rank">${i + 1}</span><span class="aff-name">${a.name}</span><span class="aff-trx">${a.trx} trx</span><span class="aff-omset">${a.omset}</span>`;
+  container.appendChild(row);
+});
+</script>
+</body>
+</html>
